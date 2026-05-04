@@ -1,0 +1,289 @@
+// Folder Structure:
+// TaskManagerApp/
+// ├── App.js
+// ├── screens/
+// │   ├── HomeScreen.js
+// │   ├── AddTaskScreen.js
+// │   └── TaskDetailsScreen.js
+// └── components/
+//     └── TaskCard.js
+
+// App.js
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import HomeScreen from './screens/HomeScreen';
+import AddTaskScreen from './screens/AddTaskScreen';
+import TaskDetailsScreen from './screens/TaskDetailsScreen';
+
+const Stack = createStackNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          // 🌑 Dark green header background
+          headerStyle: { backgroundColor: '#1B2A1F' },
+
+          // 🟢 Light green text/icons
+          headerTintColor: '#A7F3D0',
+
+          // Bold title
+          headerTitleStyle: { fontWeight: 'bold' }
+        }}
+      >
+        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'My Tasks' }} />
+        <Stack.Screen name="AddTask" component={AddTaskScreen} options={{ title: 'Add New Task' }} />
+        <Stack.Screen name="TaskDetails" component={TaskDetailsScreen} options={{ title: 'Task Details' }} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+// screens/HomeScreen.js
+import React from 'react';
+import { View, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import TaskCard from '../components/TaskCard';
+import { Ionicons } from '@expo/vector-icons';
+
+const tasks = [
+  { id: '1', title: 'Math Assignment', description: 'Complete algebra exercises' },
+  { id: '2', title: 'Science Project', description: 'Prepare volcano model' },
+];
+
+export default function HomeScreen({ navigation }) {
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={tasks}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <TaskCard
+            task={item}
+            onPress={() => navigation.navigate('TaskDetails', { task: item })}
+          />
+        )}
+      />
+
+      {/* ➕ Floating Add Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate('AddTask')}
+      >
+        <Ionicons name="add" size={28} color="#022C22" />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: '#0F172A' // 🌑 Dark background
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    backgroundColor: '#22C55E', // 🟢 Green button
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5
+  }
+});
+
+// components/TaskCard.js
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+
+export default function TaskCard({ task, onPress }) {
+  return (
+    <TouchableOpacity style={styles.card} onPress={onPress}>
+      <Text style={styles.title}>{task.title}</Text>
+      <Text style={styles.desc}>{task.description}</Text>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#1E293B', // 🌑 Dark card
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#22C55E' // 🟢 Green border
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+    color: '#E5E7EB' // light text
+  },
+  desc: {
+    color: '#9CA3AF' // gray text
+  }
+});
+
+// screens/AddTaskScreen.js
+import React from 'react';
+import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
+
+export default function AddTaskScreen({ navigation }) {
+  return (
+    <View style={styles.container}>
+      
+      {/* 📝 Task Title Input */}
+      <TextInput 
+        placeholder="Task Title" 
+        placeholderTextColor="#9CA3AF"
+        style={styles.input} 
+      />
+
+      {/* 📝 Description Input */}
+      <TextInput 
+        placeholder="Description" 
+        placeholderTextColor="#9CA3AF"
+        style={[styles.input, { height: 100 }]} 
+        multiline 
+      />
+
+      {/* ➕ Add Button */}
+      <TouchableOpacity style={styles.button} onPress={() => navigation.goBack()}>
+        <Text style={styles.buttonText}>Add Task</Text>
+      </TouchableOpacity>
+
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: '#0F172A' // 🌑 Dark background
+  },
+  input: {
+    backgroundColor: '#1E293B',
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#22C55E',
+    color: '#E5E7EB'
+  },
+  button: {
+    backgroundColor: '#22C55E',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center'
+  },
+  buttonText: {
+    color: '#022C22',
+    fontWeight: 'bold'
+  }
+});
+
+// screens/TaskDetailsScreen.js
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+
+export default function TaskDetailsScreen({ route, navigation }) {
+  const { task } = route.params;
+
+  return (
+    <View style={styles.container}>
+
+      {/* 🟢 Status Indicator */}
+      <View style={styles.statusBox}>
+        <Text style={styles.statusText}>● Pending</Text>
+      </View>
+
+      {/* 📌 Title */}
+      <Text style={styles.title}>{task.title}</Text>
+
+      {/* 📅 Due Date */}
+      <View style={styles.section}>
+        <Text style={styles.label}>Due Date</Text>
+        <Text style={styles.value}>May 27, 2026</Text>
+      </View>
+
+      {/* 📝 Description */}
+      <View style={styles.section}>
+        <Text style={styles.label}>Description</Text>
+        <Text style={styles.value}>{task.description}</Text>
+      </View>
+
+      {/* 🏷 Status */}
+      <View style={styles.section}>
+        <Text style={styles.label}>Status</Text>
+        <Text style={styles.statusBadge}>Pending</Text>
+      </View>
+
+      {/* 🔙 Back Button */}
+      <TouchableOpacity style={styles.button} onPress={() => navigation.goBack()}>
+        <Text style={styles.buttonText}>Back</Text>
+      </TouchableOpacity>
+
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: '#0F172A'
+  },
+  statusBox: {
+    alignItems: 'center',
+    marginBottom: 10
+  },
+  statusText: {
+    color: '#22C55E',
+    fontWeight: 'bold'
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#E5E7EB',
+    textAlign: 'center',
+    marginBottom: 20
+  },
+  section: {
+    marginBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#22C55E',
+    paddingBottom: 10
+  },
+  label: {
+    color: '#22C55E',
+    fontWeight: 'bold'
+  },
+  value: {
+    color: '#E5E7EB'
+  },
+  statusBadge: {
+    backgroundColor: '#22C55E',
+    color: '#022C22',
+    padding: 6,
+    borderRadius: 8,
+    alignSelf: 'flex-start'
+  },
+  button: {
+    backgroundColor: '#22C55E',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 20
+  },
+  buttonText: {
+    color: '#022C22',
+    fontWeight: 'bold'
+  }
+});
